@@ -6,6 +6,8 @@
 ![printer](https://img.shields.io/badge/printer-Snapmaker%20U1-informational)
 ![stock firmware](https://img.shields.io/badge/stock%20firmware-no%20flashing-brightgreen)
 
+[Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
+
 A single-plugin Bespok3d repo: lightweight Automated Filament Changer support for the Snapmaker U1's
 four toolheads, ported from the extended firmware's `31-feature-afc-lite`.
 
