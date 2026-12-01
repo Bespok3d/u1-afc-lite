@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.15-pre
+
+- AFC Lite is now U1 Tools. Updating takes AFC Lite off your printer and puts U1 Tools on in its
+  place. What each lane holds is kept: colour, material, brand and spool.
+- The move never happens while the printer is printing.
+
 ## 0.1.14
 
 - Each lane now shows the tools the printer really feeds from it, whoever started the print: the

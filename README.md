@@ -8,18 +8,13 @@
 
 [Website](https://bespok3d.app/) · [Docs](https://bespok3d.app/docs/) · [Release announcements](https://bespok3d.app/docs/releases/)
 
-A single-plugin Bespok3d repo: lightweight Automated Filament Changer support for the Snapmaker U1's
-four toolheads, ported from the extended firmware's `31-feature-afc-lite`.
+A single-collection Bespok3d repo. AFC Lite is now U1 Tools.
 
-- `afc-lite`: ships the `AFC`, `AFC_unit` and `AFC_lane` Klipper extras plus a config that maps the
-  four lanes (E0-E3) to the U1 extruders and filament motion sensors, and adds gcode macros for
-  color, material, vendor, map, spool id, weight, tool change and lane/tool unload. Per-lane state
-  feeds the U1's `SET_PRINT_FILAMENT_CONFIG`.
-
-Klipper restarts on install so the extras and config load.
-
-> Installed on a Snapmaker U1. The lane behaviour is not exercised until a real AFC unit is
-> attached.
+- `afc-lite` (`kind:collection`, no payload of its own): its one member is `u1-tools`, which carries
+  the Automated Filament Changer support for the Snapmaker U1's four toolheads that AFC Lite shipped
+  through 0.1.14. Its `migration` block moves a printer with the old AFC Lite plugin over: AFC Lite
+  comes off and U1 Tools goes on. Lane state lives on the printer, not in either package, so it is
+  kept.
 
 ## Build locally
 
@@ -27,11 +22,11 @@ Needs Node.js 20+. Builds run through the shared `Bespok3d/b3-builder` tool:
 
 ```sh
 npm install github:Bespok3d/b3-builder
-npx b3-builder build --source ./afc-lite --atom-repo Bespok3d/u1-afc-lite
-# -> dist/afc-lite-<ver>.b3 + dist/afc-lite.atom.json
+npx b3-builder build --atom-repo Bespok3d/u1-afc-lite
+# -> dist/afc-lite.atom.json
 ```
 
-Drop `--source` to build every plugin in the repo at once.
+A collection packs no `.b3`: the build only writes its entry.
 
 Writing a plugin of your own? Start at the plugin documentation:
 [Bespok3d/b3-builder/doc](https://github.com/Bespok3d/b3-builder/tree/main/doc).

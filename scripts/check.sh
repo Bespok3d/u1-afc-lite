@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: Copyright (C) 2026 unlucio and the Bespok3d contributors
 # SPDX-License-Identifier: GPL-3.0-only
 # This plugin's own gate: it must pass from this repo's root, with no sibling repo cloned except
-# lib_bespok3d. Exits non-zero on any failure.
+# lib_bespok3d. This repo ships a collection manifest and docs only, so its gate is the shared
+# detectors. Exits non-zero on any failure.
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -25,18 +26,8 @@ fi
 
 cd "$REPO_ROOT" || exit 1
 
-PLUGIN_DIR="$REPO_ROOT/afc-lite"
-
 echo ""
 echo "u1-afc-lite gate"
-
-b3d_python_tools
-
-# afc-lite is ruff-only: every module under files/extras is a Klipper extra (config.get_printer(),
-# gcode), which mypy cannot resolve, and the one pure module was dropped in 0.1.7. pytest covers the
-# logic.
-run_check "pytest"  pytest_in_dir "$PLUGIN_DIR" tests
-run_check "ruff"    ruff_in_dir "$PLUGIN_DIR" files tests
 
 release_trigger_check "$REPO_ROOT"
 manifest_origin_check "$REPO_ROOT"

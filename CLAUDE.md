@@ -11,12 +11,10 @@ If you are a non-Claude tool, `AGENTS.md` points you here.
 
 ## What this repo ships
 
-This repo publishes one plugin: `afc-lite`, lightweight Automated Filament Changer support for the
-Snapmaker U1's four toolheads, ported from the extended firmware's `31-feature-afc-lite`. It ships the
-`AFC`, `AFC_unit`, and `AFC_lane` Klipper extras plus a config that maps the four lanes (E0-E3) to the
-U1 extruders and filament motion sensors, and gcode macros for color, material, vendor, map, spool id,
-weight, tool change, and lane/tool unload. It carries Python (the Klipper extras), not just config,
-patches, and shell.
+This repo publishes one collection (`kind:collection`, a members list with no payload of its own):
+`afc-lite`. AFC Lite was a plugin through 0.1.14; since 0.1.15 it is U1 Tools, and this collection's
+one member is `u1-tools`. Its `migration` block moves a printer with the old plugin over. The Klipper
+extras, the config and their tests live in the `u1-tools` repository now; this repo carries no code.
 
 Read `README.md` for the repo's layout, build, and release mechanics before you change anything.
 
@@ -57,7 +55,7 @@ templates and places the files, wires the symlinks, and restarts the named servi
 
 ## How to work a change
 
-1. **Understand first.** Read the plugin's `manifest.json`, its `files/`, and its `doc/README.md`. Do
+1. **Understand first.** Read the collection's `manifest.json` and its `doc/README.md`. Do
    not invent structure; if the intent is unclear, ask one specific question and stop.
 2. **Scope it to a user story.** "As a [role], I want [capability] so that [value]." Implement only what
    the story needs: no speculative features, no defensive code for cases that cannot happen.
@@ -66,9 +64,8 @@ templates and places the files, wires the symlinks, and restarts the named servi
    submodule; if you cloned without it, run
    `git submodule sync --recursive && git submodule update --init --recursive` first
    (CONTRIBUTING.md has the whole setup).
-   This repo ships config, patches, assets, and shell, so the gate runs the shared workspace detectors:
-   workflow-pinning, the em-dash guard, and shellcheck. It also runs ruff, mypy, and pytest over the
-   plugin's Python (see `scripts/check.sh` for the exact targets).
+   This repo ships a collection manifest and its docs, so the gate runs the shared workspace detectors:
+   workflow-pinning, the em-dash guard, and shellcheck.
 5. **On a gate failure, fix the cause.** Never hand-wave a real smell away. If a detector is genuinely
    wrong about a line, the fix is a per-instance justified allow at the smell
    (`# gate-allow <metric>: <reason>`, with a reason that survives "why is THIS one ok?"), never a
