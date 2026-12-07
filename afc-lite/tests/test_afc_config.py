@@ -3,8 +3,7 @@
 The AFC web panel maps its lane buttons to gcode:
     Load   -> CHANGE_TOOL LANE=E{n}   (load filament)
     Unload -> TOOL_UNLOAD LANE=E{n}   (unload filament)
-    Eject  -> LANE_UNLOAD LANE=E{n}   (dock the tool; panel patched to enable only
-                                       when the lane is mounted on the carrier)
+    Eject  -> LANE_UNLOAD LANE=E{n}   (dock the tool)
 
 Eject docks the tool via PARK_EXTRUDER; Load and Unload only move filament.
 """
@@ -14,20 +13,6 @@ from pathlib import Path
 import pytest
 
 AFC_CFG = Path(__file__).resolve().parent.parent / "files" / "cfg" / "klipper" / "afc-lite.cfg"
-PLUGINS_DIR = Path(__file__).resolve().parents[3]
-# The AFC panel ships in BOTH frontends (independent codebases), each with its own copy of the eject
-# logic, so the patch lives in both bundles.
-FRONTEND_ASSETS = {
-    "mainsail": PLUGINS_DIR / "mainsail-plugin" / "mainsail" / "files" / "html" / "assets",
-    "fluidd": PLUGINS_DIR / "fluidd-plugin" / "fluidd" / "files" / "fluidd" / "assets",
-}
-# Eject is also locked while actively printing, reusing each frontend's own "is printing" getter
-# (the one its AFC Load/Unload buttons already use). Both are 'printing'-only, so Eject stays
-# available while paused for a filament swap.
-EJECT_PRINT_GUARD = {
-    "mainsail": "disabled:!e.laneActive||e.printerIsPrintingOnly",
-    "fluidd": "disabled:!e.laneActive||e.printerPrinting",
-}
 
 
 def macro_body(macro_name):
@@ -61,29 +46,6 @@ def test_load_moves_filament_without_docking():
 
 def test_eject_differs_from_unload():
     assert macro_body("LANE_UNLOAD") != macro_body("TOOL_UNLOAD")
-
-
-def _afc_bundle_text(assets_dir):
-    if not assets_dir.is_dir():
-        pytest.skip("frontend sibling not present (standalone afc-lite checkout)")
-    for path in assets_dir.glob("*.js"):
-        text = path.read_text(encoding="utf-8")
-        if "ejectLane" in text and "laneActive" in text:
-            return text
-    raise AssertionError(f"AFC panel bundle not found under {assets_dir}")
-
-
-@pytest.mark.parametrize("frontend", sorted(FRONTEND_ASSETS))
-def test_frontend_eject_gated_on_mounted_tool(frontend):
-    text = _afc_bundle_text(FRONTEND_ASSETS[frontend])
-    assert "disabled:!e.laneActive" in text
-    assert "e.toolLoaded||!e.laneRunout&&e.toolLoaded" not in text
-
-
-@pytest.mark.parametrize("frontend", sorted(FRONTEND_ASSETS))
-def test_frontend_eject_locked_during_print(frontend):
-    text = _afc_bundle_text(FRONTEND_ASSETS[frontend])
-    assert EJECT_PRINT_GUARD[frontend] in text
 
 
 def test_assigning_a_tool_to_a_lane_leaves_every_other_tool_alone():

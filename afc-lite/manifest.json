@@ -30,7 +30,9 @@
       "cardinality": "one"
     }
   ],
-  "conflicts": [],
+  "conflicts": [
+    "spools-and-tools"
+  ],
   "requires": {
     "capabilities": [
       "klipper-generic"

@@ -2,6 +2,7 @@
 
 ## 0.1.14
 
+- Cannot be installed together with Spools and Tools: both give Klipper an AFC object.
 - Each lane now shows the tools the printer really feeds from it, whoever started the print: the
   printer screen, a slicer, a browser or the cloud. Before, a print started anywhere but the browser
   dialog showed T0 on the first lane, T1 on the second and so on, even when the printer fed T0 from
